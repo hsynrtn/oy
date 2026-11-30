@@ -268,6 +268,23 @@
       font-weight: 800;
       color: #93c5fd;
     }
+    .rank-row.reserve {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .rank-row.reserve .rank-num {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+    .section-label {
+      margin: 18px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .section-label h3 {
+      font-size: 1.05rem;
+      margin-bottom: 2px;
+    }
     @media (max-width: 640px) {
       .podium { grid-template-columns: 1fr; }
       .podium-card.gold, .podium-card.silver, .podium-card.bronze { order: 0; }
@@ -293,7 +310,7 @@
     <div id="publicResultsView" class="hidden">
       <div class="results-hero">
         <h1>Transfer Listesi Açıklandı</h1>
-        <p class="muted">Oylama tamamlandı · En çok oy alan 50 üye</p>
+        <p class="muted">Oylama tamamlandı · Transfer 50 + Yedek 20</p>
         <div class="badge-ended">OYLAMA SONA ERDİ</div>
         <p class="muted" id="publicResultsMeta" style="margin-top:12px;"></p>
       </div>
@@ -304,6 +321,11 @@
         </div>
         <div id="podium" class="podium"></div>
         <div id="publicResultsList"></div>
+        <div class="section-label">
+          <h3>Yedek liste (20 üye)</h3>
+          <p class="muted">51–70. sıralar</p>
+        </div>
+        <div id="publicReserveList"></div>
       </div>
     </div>
 
@@ -380,10 +402,15 @@
       </div>
 
       <div class="card">
-        <h2>Transfer listesi (Top 50)</h2>
+        <h2>Transfer 50 + Yedek 20</h2>
         <p class="muted" id="adminResultsMeta" style="margin-bottom:10px;"></p>
         <div id="adminPodium" class="podium"></div>
         <div id="adminResultsList"></div>
+        <div class="section-label">
+          <h3>Yedek liste (20 üye)</h3>
+          <p class="muted">51–70. sıralar</p>
+        </div>
+        <div id="adminReserveList"></div>
       </div>
 
       <div class="card">
@@ -401,6 +428,7 @@
     const MAX_VOTES = 50;
     const MAX_PER_MEMBER = 1;
     const TRANSFER_COUNT = 50;
+    const RESERVE_COUNT = 20;
     const ROOT = "yasa_oylama_v2";
     const ACCOUNTS_PATH = ROOT + "/accounts";
     const VOTES_PATH = ROOT + "/votes";
@@ -874,18 +902,44 @@
         .map((m) => ({ ...m, votes: totals[m.id] || 0 }))
         .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name, "tr"));
       const transfer = ranked.slice(0, TRANSFER_COUNT);
-      return { ranked, transfer, voterCount, grandTotal };
+      const reserves = ranked.slice(TRANSFER_COUNT, TRANSFER_COUNT + RESERVE_COUNT);
+      return { ranked, transfer, reserves, voterCount, grandTotal };
     }
 
-    function renderTransferResults(listId, metaId, podiumId) {
-      const usePublic = !listId;
+    function renderRankRows(listEl, people, startPlace, mode, maxVotesRef) {
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      const maxVotes = Math.max(1, maxVotesRef || (people[0] ? people[0].votes : 1));
+      people.forEach((m, idx) => {
+        const place = startPlace + idx;
+        const div = document.createElement("div");
+        div.className = "rank-row" + (mode === "reserve" ? " reserve" : (place <= 10 ? " top" : ""));
+        const label = mode === "reserve" ? `Yedek · Sıra ${place}` : `Transfer kadrosu · Sıra ${place}`;
+        div.innerHTML = `
+          <div class="rank-num">${place}</div>
+          <div class="rank-main">
+            <span class="name">${m.name}</span>
+            <div class="sub">${label}</div>
+            <div class="bar" style="max-width:100%; margin-top:8px;"><span style="width:${Math.max(8, Math.round((m.votes / maxVotes) * 100))}%"></span></div>
+          </div>
+          <div class="rank-votes">${m.votes} oy</div>
+        `;
+        listEl.appendChild(div);
+      });
+      if (!people.length) {
+        listEl.innerHTML = '<p class="muted">Liste henüz oluşmadı.</p>';
+      }
+    }
+
+    function renderTransferResults(listId, metaId, podiumId, reserveId) {
       const listEl = document.getElementById(listId || "publicResultsList");
       const metaEl = document.getElementById(metaId || "publicResultsMeta");
       const podiumEl = document.getElementById(podiumId || "podium");
+      const reserveEl = document.getElementById(reserveId || (listId === "adminResultsList" ? "adminReserveList" : "publicReserveList"));
       if (!listEl || !metaEl) return;
 
-      const { transfer, voterCount, grandTotal } = getTransferRanking();
-      metaEl.textContent = `Katılımcı: ${voterCount} · Toplam oy: ${grandTotal} · Transfer: ${transfer.length} kişi`;
+      const { transfer, reserves, voterCount, grandTotal } = getTransferRanking();
+      metaEl.textContent = `Katılımcı: ${voterCount} · Toplam oy: ${grandTotal} · Transfer: ${transfer.length} · Yedek: ${reserves.length}`;
 
       if (podiumEl) {
         const top3 = transfer.slice(0, 3);
@@ -907,29 +961,9 @@
         }).join("");
       }
 
-      listEl.innerHTML = "";
-      transfer.forEach((m, idx) => {
-        const place = idx + 1;
-        const div = document.createElement("div");
-        div.className = "rank-row" + (place <= 10 ? " top" : "");
-        div.innerHTML = `
-          <div class="rank-num">${place}</div>
-          <div class="rank-main">
-            <span class="name">${m.name}</span>
-            <div class="sub">Transfer kadrosu · Sıra ${place}</div>
-            <div class="bar" style="max-width:100%; margin-top:8px;"><span style="width:${Math.max(8, Math.round((m.votes / Math.max(1, transfer[0].votes)) * 100))}%"></span></div>
-          </div>
-          <div class="rank-votes">${m.votes} oy</div>
-        `;
-        listEl.appendChild(div);
-      });
-
-      if (usePublic || listId === "adminResultsList") {
-        // also refresh the other panel if present
-        if (usePublic && document.getElementById("adminResultsList")) {
-          // skip recursion
-        }
-      }
+      const maxVotes = transfer[0] ? transfer[0].votes : 1;
+      renderRankRows(listEl, transfer, 1, "transfer", maxVotes);
+      renderRankRows(reserveEl, reserves, TRANSFER_COUNT + 1, "reserve", maxVotes);
     }
 
     function renderAudit() {
