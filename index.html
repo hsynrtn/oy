@@ -175,6 +175,103 @@
     }
     .hidden { display: none !important; }
     .login-box { max-width: 380px; margin: 40px auto; }
+    .results-hero {
+      text-align: center;
+      padding: 28px 16px 18px;
+      background:
+        radial-gradient(ellipse at top, rgba(59,130,246,0.25), transparent 55%),
+        linear-gradient(180deg, #152040 0%, var(--card) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .results-hero h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+    .results-hero .badge-ended {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .transfer-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .transfer-title h2 {
+      font-size: 1.2rem;
+      margin: 0;
+    }
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .podium-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .podium-card.gold { border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.1); order: 2; }
+    .podium-card.silver { border-color: rgba(203, 213, 225, 0.45); background: rgba(203, 213, 225, 0.08); order: 1; }
+    .podium-card.bronze { border-color: rgba(251, 146, 60, 0.5); background: rgba(251, 146, 60, 0.1); order: 3; }
+    .podium-place { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .podium-name { font-weight: 700; font-size: 0.95rem; word-break: break-word; }
+    .podium-votes { margin-top: 8px; font-size: 1.1rem; font-weight: 800; color: #93c5fd; }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .rank-row.top {
+      border-color: rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.1);
+    }
+    .rank-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: #1e2b4d;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .rank-row.top .rank-num {
+      background: rgba(59, 130, 246, 0.25);
+      color: #bfdbfe;
+    }
+    .rank-main { flex: 1; min-width: 0; }
+    .rank-main .name { display: block; }
+    .rank-votes {
+      text-align: right;
+      min-width: 72px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+    @media (max-width: 640px) {
+      .podium { grid-template-columns: 1fr; }
+      .podium-card.gold, .podium-card.silver, .podium-card.bronze { order: 0; }
+    }
   </style>
 </head>
 <body>
@@ -186,9 +283,27 @@
           <p class="muted">81 kişiye oy · Kişi başı tam 50 oy · Üye başına en fazla 1 oy</p>
         </div>
         <div style="text-align:right;">
-          <div class="muted">Bitiş: 2 Aralık 2026 · 21:00</div>
+          <div class="muted" id="endLabel">Bitiş: yükleniyor...</div>
           <div class="countdown" id="countdown">--:--:--</div>
         </div>
+      </div>
+    </div>
+
+    <!-- HERKESE AÇIK SONUÇ / TRANSFER LİSTESİ -->
+    <div id="publicResultsView" class="hidden">
+      <div class="results-hero">
+        <h1>Transfer Listesi Açıklandı</h1>
+        <p class="muted">Oylama tamamlandı · En çok oy alan 50 üye</p>
+        <div class="badge-ended">OYLAMA SONA ERDİ</div>
+        <p class="muted" id="publicResultsMeta" style="margin-top:12px;"></p>
+      </div>
+      <div class="card">
+        <div class="transfer-title">
+          <h2>Transfer olacak 50 üye</h2>
+          <span class="muted">Oy sırasına göre</span>
+        </div>
+        <div id="podium" class="podium"></div>
+        <div id="publicResultsList"></div>
       </div>
     </div>
 
@@ -232,11 +347,6 @@
         <p class="msg" id="voteMsg"></p>
       </div>
 
-      <div class="card hidden" id="resultsPanel">
-        <h2>Sonuçlar</h2>
-        <p class="muted" id="resultsMeta" style="margin-bottom:10px;"></p>
-        <div id="resultsList"></div>
-      </div>
     </div>
 
     <!-- ADMIN -->
@@ -270,8 +380,9 @@
       </div>
 
       <div class="card">
-        <h2>Anlık sonuç özeti</h2>
+        <h2>Transfer listesi (Top 50)</h2>
         <p class="muted" id="adminResultsMeta" style="margin-bottom:10px;"></p>
+        <div id="adminPodium" class="podium"></div>
         <div id="adminResultsList"></div>
       </div>
 
@@ -288,12 +399,16 @@
   <script>
     const REQUIRED_VOTES = 50;
     const MAX_PER_MEMBER = 1;
-    const END_AT = new Date("2026-12-02T21:00:00+03:00");
+    const TRANSFER_COUNT = 50;
     const ROOT = "yasa_oylama_v2";
     const ACCOUNTS_PATH = ROOT + "/accounts";
     const VOTES_PATH = ROOT + "/votes";
+    const CONFIG_PATH = ROOT + "/config";
     const ADMIN_USER = "seroka";
     const ADMIN_PASS = "yasaseroka";
+
+    // Varsayılan: şimdi + 3 dakika (Firebase'de ortak saat yoksa yazılır)
+    let END_AT = new Date(Date.now() + 3 * 60 * 1000);
 
     // Guncel kadro (81 kisi)
     const RAW_MEMBERS = [
@@ -476,6 +591,18 @@
         : `Oyları Kaydet (${used}/${REQUIRED_VOTES} gerekli)`;
     }
 
+    function formatEndLabel() {
+      const el = document.getElementById("endLabel");
+      if (!el) return;
+      el.textContent = "Bitiş: " + END_AT.toLocaleString("tr-TR", {
+        day: "numeric",
+        month: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
     function tickCountdown() {
       const el = document.getElementById("countdown");
       const diff = END_AT.getTime() - Date.now();
@@ -488,16 +615,15 @@
         }
         return;
       }
-      votingEnded = false;
+      if (votingEnded) {
+        votingEnded = false;
+        onVotingStateChange();
+      }
       const totalSec = Math.floor(diff / 1000);
-      const d = Math.floor(totalSec / 86400);
-      const h = Math.floor((totalSec % 86400) / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
+      const m = Math.floor(totalSec / 60);
       const s = totalSec % 60;
       const pad = (n) => String(n).padStart(2, "0");
-      el.textContent = d > 0
-        ? `${d}g ${pad(h)}:${pad(m)}:${pad(s)}`
-        : `${pad(h)}:${pad(m)}:${pad(s)}`;
+      el.textContent = `${pad(m)}:${pad(s)}`;
       el.classList.remove("ended");
     }
 
@@ -508,9 +634,12 @@
     }
 
     function showView(name) {
-      document.getElementById("loginView").classList.toggle("hidden", name !== "login");
-      document.getElementById("voterView").classList.toggle("hidden", name !== "voter");
+      const ended = votingEnded || isEnded();
+      document.getElementById("publicResultsView").classList.toggle("hidden", !ended);
+      document.getElementById("loginView").classList.toggle("hidden", ended || name !== "login");
+      document.getElementById("voterView").classList.toggle("hidden", ended || name !== "voter");
       document.getElementById("adminView").classList.toggle("hidden", name !== "admin");
+      if (ended) renderTransferResults();
     }
 
     async function doLogin() {
@@ -587,27 +716,38 @@
       showView("admin");
       renderCredsTable();
       renderAudit();
-      renderResults("adminResultsList", "adminResultsMeta");
+      renderTransferResults("adminResultsList", "adminResultsMeta", "adminPodium");
       setMsg("adminMsg", "");
     }
 
     function onVotingStateChange() {
       const banner = document.getElementById("statusBanner");
       const votePanel = document.getElementById("votePanel");
-      const resultsPanel = document.getElementById("resultsPanel");
+      const ended = votingEnded || isEnded();
 
-      if (votingEnded || isEnded()) {
+      if (ended) {
         votingEnded = true;
-        banner.className = "banner ok";
-        banner.textContent = "Oylama sona erdi. Sonuçlar herkese açıktır.";
-        votePanel.classList.add("hidden");
-        resultsPanel.classList.remove("hidden");
-        renderResults("resultsList", "resultsMeta");
+        if (banner) {
+          banner.className = "banner ok";
+          banner.textContent = "Oylama sona erdi. Transfer listesi herkese açık.";
+        }
+        if (votePanel) votePanel.classList.add("hidden");
+        if (session && session.role === "admin") {
+          showView("admin");
+        } else {
+          showView(session ? "voter" : "login");
+        }
+        renderTransferResults();
       } else {
-        banner.className = "banner";
-        banner.textContent = "Tam 50 üye seçin. Kaydet butonu 50 seçimden sonra aktif olur. Her üyeye en fazla 1 oy.";
-        votePanel.classList.remove("hidden");
-        resultsPanel.classList.add("hidden");
+        if (banner) {
+          banner.className = "banner";
+          banner.textContent = "Tam 50 üye seçin. Kaydet butonu 50 seçimden sonra aktif olur. Her üyeye en fazla 1 oy.";
+        }
+        if (votePanel) votePanel.classList.remove("hidden");
+        document.getElementById("publicResultsView").classList.add("hidden");
+        if (session && session.role === "admin") showView("admin");
+        else if (session) showView("voter");
+        else showView("login");
       }
       updateVoteStats();
       renderMembers();
@@ -718,33 +858,68 @@
       return { totals, voterCount, grandTotal };
     }
 
-    function renderResults(listId, metaId) {
-      const listEl = document.getElementById(listId);
-      const metaEl = document.getElementById(metaId);
-      if (!listEl || !metaEl) return;
+    function getTransferRanking() {
       const { totals, voterCount, grandTotal } = computeTotals();
-      metaEl.textContent = `Katılımcı: ${voterCount} · Toplam oy: ${grandTotal}`;
-      const maxV = Math.max(0, ...Object.values(totals));
       const ranked = [...MEMBERS]
         .map((m) => ({ ...m, votes: totals[m.id] || 0 }))
-        .sort((a, b) => b.votes - a.votes || a.order - b.order);
+        .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name, "tr"));
+      const transfer = ranked.slice(0, TRANSFER_COUNT);
+      return { ranked, transfer, voterCount, grandTotal };
+    }
+
+    function renderTransferResults(listId, metaId, podiumId) {
+      const usePublic = !listId;
+      const listEl = document.getElementById(listId || "publicResultsList");
+      const metaEl = document.getElementById(metaId || "publicResultsMeta");
+      const podiumEl = document.getElementById(podiumId || "podium");
+      if (!listEl || !metaEl) return;
+
+      const { transfer, voterCount, grandTotal } = getTransferRanking();
+      metaEl.textContent = `Katılımcı: ${voterCount} · Toplam oy: ${grandTotal} · Transfer: ${transfer.length} kişi`;
+
+      if (podiumEl) {
+        const top3 = transfer.slice(0, 3);
+        const medals = [
+          { cls: "gold", label: "1. · Altın" },
+          { cls: "silver", label: "2. · Gümüş" },
+          { cls: "bronze", label: "3. · Bronz" }
+        ];
+        podiumEl.innerHTML = medals.map((medal, i) => {
+          const m = top3[i];
+          if (!m) {
+            return `<div class="podium-card ${medal.cls}"><div class="podium-place">${medal.label}</div><div class="muted">—</div></div>`;
+          }
+          return `<div class="podium-card ${medal.cls}">
+            <div class="podium-place">${medal.label}</div>
+            <div class="podium-name">${m.name}</div>
+            <div class="podium-votes">${m.votes} oy</div>
+          </div>`;
+        }).join("");
+      }
 
       listEl.innerHTML = "";
-      ranked.forEach((m) => {
-        const pct = grandTotal ? ((m.votes / grandTotal) * 100).toFixed(1) : "0.0";
-        const w = maxV ? Math.round((m.votes / maxV) * 100) : 0;
+      transfer.forEach((m, idx) => {
+        const place = idx + 1;
         const div = document.createElement("div");
-        div.className = "summary-item";
+        div.className = "rank-row" + (place <= 10 ? " top" : "");
         div.innerHTML = `
-          <div>
+          <div class="rank-num">${place}</div>
+          <div class="rank-main">
             <span class="name">${m.name}</span>
-            <div class="sub">#${m.order}</div>
+            <div class="sub">Transfer kadrosu · Sıra ${place}</div>
+            <div class="bar" style="max-width:100%; margin-top:8px;"><span style="width:${Math.max(8, Math.round((m.votes / Math.max(1, transfer[0].votes)) * 100))}%"></span></div>
           </div>
-          <div class="bar"><span style="width:${w}%"></span></div>
-          <div style="min-width:90px;text-align:right;"><strong>${m.votes}</strong> <span class="muted">(%${pct})</span></div>
+          <div class="rank-votes">${m.votes} oy</div>
         `;
         listEl.appendChild(div);
       });
+
+      if (usePublic || listId === "adminResultsList") {
+        // also refresh the other panel if present
+        if (usePublic && document.getElementById("adminResultsList")) {
+          // skip recursion
+        }
+      }
     }
 
     function renderAudit() {
@@ -851,12 +1026,40 @@
         allVotes = snap.val() || {};
         if (session && session.role === "admin") {
           renderAudit();
-          renderResults("adminResultsList", "adminResultsMeta");
+          renderTransferResults("adminResultsList", "adminResultsMeta", "adminPodium");
         }
-        if ((votingEnded || isEnded()) && session && session.role === "voter") {
-          renderResults("resultsList", "resultsMeta");
+        if (votingEnded || isEnded()) {
+          renderTransferResults();
+          if (session && session.role === "admin") {
+            renderTransferResults("adminResultsList", "adminResultsMeta", "adminPodium");
+          }
         }
       }, () => {});
+    }
+
+    async function initEndTime() {
+      const END_VERSION = "countdown_3min_v1";
+      try {
+        const snap = await db.ref(CONFIG_PATH).once("value");
+        const cfg = snap.val() || {};
+        if (cfg.endVersion === END_VERSION && cfg.endsAt) {
+          END_AT = new Date(cfg.endsAt);
+        } else {
+          END_AT = new Date(Date.now() + 3 * 60 * 1000);
+          await db.ref(CONFIG_PATH).update({
+            endsAt: END_AT.toISOString(),
+            endVersion: END_VERSION
+          });
+        }
+      } catch (_) {
+        END_AT = new Date(Date.now() + 3 * 60 * 1000);
+      }
+      formatEndLabel();
+      tickCountdown();
+      if (isEnded()) {
+        votingEnded = true;
+        onVotingStateChange();
+      }
     }
 
     async function restoreSession() {
@@ -886,10 +1089,14 @@
       if (e.key === "Enter") doLogin();
     });
 
+    formatEndLabel();
     tickCountdown();
     setInterval(tickCountdown, 1000);
     bindVotesListener();
-    restoreSession();
+    initEndTime().then(() => {
+      onVotingStateChange();
+      return restoreSession();
+    });
   </script>
 </body>
 </html>
