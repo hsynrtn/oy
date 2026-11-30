@@ -407,8 +407,8 @@
     const ADMIN_USER = "seroka";
     const ADMIN_PASS = "yasaseroka";
 
-    // Varsayılan: şimdi + 3 dakika (Firebase'de ortak saat yoksa yazılır)
-    let END_AT = new Date(Date.now() + 3 * 60 * 1000);
+    // Varsayılan bitiş: 2 Aralık 2026 · 22:00 (TR)
+    let END_AT = new Date("2026-12-02T22:00:00+03:00");
 
     // Guncel kadro (81 kisi)
     const RAW_MEMBERS = [
@@ -620,10 +620,14 @@
         onVotingStateChange();
       }
       const totalSec = Math.floor(diff / 1000);
-      const m = Math.floor(totalSec / 60);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
       const s = totalSec % 60;
       const pad = (n) => String(n).padStart(2, "0");
-      el.textContent = `${pad(m)}:${pad(s)}`;
+      el.textContent = d > 0
+        ? `${d}g ${pad(h)}:${pad(m)}:${pad(s)}`
+        : `${pad(h)}:${pad(m)}:${pad(s)}`;
       el.classList.remove("ended");
     }
 
@@ -1038,26 +1042,30 @@
     }
 
     async function initEndTime() {
-      const END_VERSION = "countdown_3min_v1";
+      const END_VERSION = "countdown_2ara_2200";
+      const DEFAULT_END = new Date("2026-12-02T22:00:00+03:00");
       try {
         const snap = await db.ref(CONFIG_PATH).once("value");
         const cfg = snap.val() || {};
         if (cfg.endVersion === END_VERSION && cfg.endsAt) {
           END_AT = new Date(cfg.endsAt);
         } else {
-          END_AT = new Date(Date.now() + 3 * 60 * 1000);
+          END_AT = DEFAULT_END;
           await db.ref(CONFIG_PATH).update({
             endsAt: END_AT.toISOString(),
             endVersion: END_VERSION
           });
         }
       } catch (_) {
-        END_AT = new Date(Date.now() + 3 * 60 * 1000);
+        END_AT = DEFAULT_END;
       }
       formatEndLabel();
       tickCountdown();
       if (isEnded()) {
         votingEnded = true;
+        onVotingStateChange();
+      } else {
+        votingEnded = false;
         onVotingStateChange();
       }
     }
