@@ -289,9 +289,130 @@
       .podium { grid-template-columns: 1fr; }
       .podium-card.gold, .podium-card.silver, .podium-card.bronze { order: 0; }
     }
+
+    /* Son 1 dakika final sayaç overlay */
+    .final-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      background:
+        radial-gradient(circle at center, rgba(239, 68, 68, 0.28) 0%, rgba(11, 16, 32, 0.82) 55%, rgba(11, 16, 32, 0.92) 100%);
+      backdrop-filter: blur(8px);
+    }
+    .final-overlay.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: none; /* oy vermeye engel olmasın */
+      animation: overlayIn 0.6s ease both;
+    }
+    .final-overlay.urgent {
+      background:
+        radial-gradient(circle at center, rgba(239, 68, 68, 0.42) 0%, rgba(11, 16, 32, 0.88) 50%, rgba(11, 16, 32, 0.95) 100%);
+    }
+    .final-card {
+      text-align: center;
+      padding: 36px 42px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(160deg, rgba(30, 43, 77, 0.95), rgba(18, 26, 48, 0.98));
+      box-shadow:
+        0 0 0 1px rgba(239, 68, 68, 0.25),
+        0 20px 60px rgba(0, 0, 0, 0.45),
+        0 0 80px rgba(239, 68, 68, 0.25);
+      transform: scale(0.92);
+      animation: cardPop 0.7s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+      max-width: min(92vw, 520px);
+    }
+    .final-label {
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fecaca;
+      font-weight: 700;
+      margin-bottom: 10px;
+      animation: pulseSoft 1.2s ease-in-out infinite;
+    }
+    .final-time {
+      font-size: clamp(4rem, 18vw, 7.5rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-shadow:
+        0 0 24px rgba(239, 68, 68, 0.65),
+        0 0 48px rgba(59, 130, 246, 0.35);
+      font-variant-numeric: tabular-nums;
+      animation: tickPulse 1s ease-in-out infinite;
+    }
+    .final-overlay.urgent .final-time {
+      color: #fecaca;
+      animation: tickPulseFast 0.5s ease-in-out infinite;
+    }
+    .final-sub {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .final-ring {
+      position: absolute;
+      width: min(70vw, 420px);
+      height: min(70vw, 420px);
+      border-radius: 50%;
+      border: 2px solid rgba(239, 68, 68, 0.35);
+      animation: ringExpand 2s ease-out infinite;
+      pointer-events: none;
+    }
+    .final-ring:nth-child(2) { animation-delay: 0.7s; }
+    .final-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    @keyframes overlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes cardPop {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes tickPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes tickPulseFast {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.08); filter: brightness(1.25); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    @keyframes ringExpand {
+      0% { transform: scale(0.55); opacity: 0.7; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
   </style>
 </head>
 <body>
+  <div id="finalOverlay" class="final-overlay" aria-hidden="true">
+    <div class="final-stage">
+      <div class="final-ring"></div>
+      <div class="final-ring"></div>
+      <div class="final-card">
+        <div class="final-label">Son 1 dakika</div>
+        <div class="final-time" id="finalCountdown">01:00</div>
+        <div class="final-sub">Oylamayı tamamlayın · Süre dolmak üzere</div>
+      </div>
+    </div>
+  </div>
+
   <div class="wrap">
     <div class="card">
       <div class="row between">
@@ -636,12 +757,47 @@
       });
     }
 
+    function updateFinalOverlay(diffMs) {
+      const overlay = document.getElementById("finalOverlay");
+      const finalEl = document.getElementById("finalCountdown");
+      if (!overlay || !finalEl) return;
+
+      const show = diffMs > 0 && diffMs <= 60 * 1000 && !isEnded();
+      if (!show) {
+        overlay.classList.remove("show", "urgent");
+        overlay.setAttribute("aria-hidden", "true");
+        return;
+      }
+
+      const totalSec = Math.max(0, Math.ceil(diffMs / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      const text = `${pad(m)}:${pad(s)}`;
+      if (finalEl.textContent !== text) {
+        finalEl.textContent = text;
+        finalEl.style.animation = "none";
+        void finalEl.offsetWidth;
+        finalEl.style.animation = "";
+      }
+
+      overlay.classList.add("show");
+      overlay.classList.toggle("urgent", totalSec <= 10);
+      overlay.setAttribute("aria-hidden", "false");
+    }
+
     function tickCountdown() {
       const el = document.getElementById("countdown");
       const diff = END_AT.getTime() - Date.now();
+      updateFinalOverlay(diff);
       if (diff <= 0) {
         el.textContent = "OYLAMA BİTTİ";
         el.classList.add("ended");
+        const overlay = document.getElementById("finalOverlay");
+        if (overlay) {
+          overlay.classList.remove("show", "urgent");
+          overlay.setAttribute("aria-hidden", "true");
+        }
         if (!votingEnded) {
           votingEnded = true;
           onVotingStateChange();
