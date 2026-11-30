@@ -1,0 +1,10 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "yasa_oylama_v2": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

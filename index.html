@@ -3,17 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yasa İttifakı Canlı Oylama — 95 Kişilik Kadro & Gerçek Zamanlı Sonuçlar</title>
+  <title>Yasa İttifakı Oylama</title>
   <style>
     :root {
       --bg: #0b1020;
       --card: #121a30;
       --card-2: #18223d;
-      --card-3: #1e2b4d;
       --text: #eef2ff;
       --muted: #9fb0d6;
       --accent: #3b82f6;
-      --accent-hover: #2563eb;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -21,489 +19,416 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Segoe UI", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding: 16px;
       line-height: 1.45;
     }
-    .container { max-width: 980px; margin: 0 auto; }
-    .topbar {
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
     }
-    .title h1 { font-size: 1.25rem; font-weight: 700; }
-    .title p { font-size: 0.85rem; color: var(--muted); }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
+    h1 { font-size: 1.25rem; margin-bottom: 4px; }
+    h2 { font-size: 1.05rem; margin-bottom: 8px; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .between { justify-content: space-between; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
       background: var(--card-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
     }
-    .badge.admin-badge {
-      background: rgba(59, 130, 246, 0.18);
-      border-color: rgba(59, 130, 246, 0.45);
-      color: #bfdbfe;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-    .dot.live { background: var(--ok); }
-    .dot.err { background: var(--danger); }
     button {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.88rem;
+      padding: 10px 14px;
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.secondary { background: var(--card-2); border: 1px solid var(--border); }
-    button.secondary:hover { background: #212f54; }
-    button.active-tab { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.danger { background: rgba(239, 68, 68, 0.16); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.35); }
-    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 16px;
+    button.danger { background: rgba(239, 68, 68, 0.2); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .countdown {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #93c5fd;
     }
-    .card h2 { font-size: 1.08rem; margin-bottom: 6px; }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    .user-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
+    .countdown.ended { color: var(--warn); }
+    .stat {
       background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 16px;
-      font-size: 0.88rem;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      align-items: center;
-    }
-    input[type="text"], select {
-      background: var(--card-2);
-      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      outline: none;
+      padding: 10px 12px;
+      font-size: 0.9rem;
     }
-    input[type="text"] { flex: 1; min-width: 200px; }
-    .member-grid {
+    .stat strong { font-size: 1.1rem; }
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
     }
-    .member-row {
+    .member {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 11px 13px;
+      gap: 8px;
+      padding: 10px 12px;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-    .member-row.picked {
-      border-color: rgba(59, 130, 246, 0.55);
-      background: rgba(59, 130, 246, 0.1);
+    .member.picked {
+      border-color: rgba(59, 130, 246, 0.6);
+      background: rgba(59, 130, 246, 0.12);
     }
-    .member-name { font-weight: 600; font-size: 0.92rem; }
-    .member-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .rank-tag {
-      display: inline-block;
+    .member.disabled { opacity: 0.45; }
+    .name { font-weight: 600; font-size: 0.92rem; }
+    .sub { font-size: 0.75rem; color: var(--muted); }
+    .rank {
       font-size: 0.72rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
+      background: #1e2b4d;
+      border: 1px solid var(--border);
       margin-left: 6px;
-      background: var(--card-3);
-      color: #c7d2fe;
-      border: 1px solid var(--border);
     }
-    .vote-controls { display: flex; align-items: center; gap: 6px; }
-    .vote-count { min-width: 24px; text-align: center; font-weight: 700; font-size: 0.92rem; }
-    .status-msg { margin-top: 10px; font-size: 0.86rem; color: var(--ok); min-height: 1.2em; }
-    .error-msg { color: var(--danger); }
-    .summary-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-    }
-    .bar-wrap {
-      flex: 1;
-      max-width: 220px;
-      height: 8px;
-      background: var(--card-3);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 0 10px;
-    }
-    .bar-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-    .audit-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .audit-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
-    }
-    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .pill {
-      background: var(--card-3);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.8rem;
-    }
-    .lock-banner {
+    .msg { margin-top: 10px; font-size: 0.88rem; color: var(--ok); min-height: 1.2em; }
+    .msg.err { color: var(--danger); }
+    .banner {
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.35);
       color: #fde68a;
       padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       margin-bottom: 12px;
     }
-    .info-banner {
+    .banner.ok {
       background: rgba(34, 197, 94, 0.1);
-      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-color: rgba(34, 197, 94, 0.3);
       color: #bbf7d0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      margin-bottom: 14px;
     }
-    .roster-preview {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-    .roster-preview-header {
+    .summary-item {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
-    }
-    .roster-card-static {
+      padding: 10px 12px;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      margin-bottom: 8px;
     }
-    .roster-num {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: var(--card-3);
+    .bar {
+      flex: 1;
+      max-width: 180px;
+      height: 8px;
+      background: #1e2b4d;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+    .audit {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      background: #1e2b4d;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 4px 8px;
+      font-size: 0.8rem;
     }
+    table.creds {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    table.creds th, table.creds td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .hidden { display: none !important; }
+    .login-box { max-width: 380px; margin: 40px auto; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <div class="title">
-        <h1>Yasa İttifakı Canlı Oylama</h1>
-        <p>95 Kişilik Kadro • Kişi Başı En Az 30 En Fazla 50 Oy (Üye Başına En Fazla 1 Oy) • Admin: seroka207@gmail.com</p>
-      </div>
-      <div class="badges">
-        <span class="badge"><span class="dot" id="dbDot"></span><span id="dbText">Bağlanıyor...</span></span>
-        <span class="badge admin-badge" id="roleBadge" style="display:none;">ADMIN</span>
-        <button class="secondary active-tab" id="tabVoteBtn" type="button" onclick="showTab('vote')">Giriş / Oylama</button>
-        <button class="secondary" id="tabResultsBtn" type="button" onclick="showTab('results')">Anlık Sonuçlar</button>
-        <button class="secondary" id="tabAuditBtn" type="button" style="display:none;" onclick="showTab('audit')">Kim Kime Verdi?</button>
-      </div>
-    </div>
-
-    <!-- Giriş Ekranı + Oylanacak 95 Kişilik Kadro Listesi -->
-    <div class="card" id="loginCard">
-      <h2>Google (Gmail) Hesabı ile Giriş</h2>
-      <p class="muted" style="margin-bottom:12px;">
-        Oy kullanmak ve oy geçmişinizi yönetmek için Gmail hesabınızla tek tıkla giriş yapın. Her cihaz <strong>yalnızca 1 Gmail hesabına</strong> kilitlenir.
-      </p>
-      <div id="deviceLockInfo" class="lock-banner" style="display:none;"></div>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-        <button id="googleLoginBtn" type="button" onclick="loginWithGoogle()">Google (Gmail) ile Giriş Yap</button>
-        <button class="secondary" type="button" onclick="showTab('results')">Anlık Sonuçları Gör</button>
-      </div>
-      <p class="status-msg" id="loginStatus"></p>
-
-      <!-- Giriş Yapılmadan Önce de Görünebilen Oylanacak Kişiler Listesi -->
-      <div class="roster-preview">
-        <div class="roster-preview-header">
-          <div>
-            <h2 style="margin-bottom:2px;">Oylanacak Kişiler (95 Üye)</h2>
-            <p class="muted">1 R5 • 10 R4 • 51 R3 • 8 R2 • 25 R1 — Her üye en fazla 1 oy alabilir (kişi başı en az 30, en fazla 50 oy).</p>
-          </div>
-          <span class="badge">Toplam: 95 Kişi</span>
-        </div>
-
-        <div class="toolbar">
-          <input type="text" id="previewSearch" placeholder="Oylanacak kişi adı ara..." oninput="renderPreviewRoster()" />
-          <select id="previewRankFilter" onchange="renderPreviewRoster()">
-            <option value="ALL">Tüm Rütbeler (95)</option>
-            <option value="R5">R5 (1)</option>
-            <option value="R4">R4 (10)</option>
-            <option value="R3">R3 (51)</option>
-            <option value="R2">R2 (8)</option>
-            <option value="R1">R1 (25)</option>
-          </select>
-        </div>
-
-        <div class="member-grid" id="previewRosterList"></div>
-      </div>
-    </div>
-
-    <!-- Oylama Ekranı -->
-    <div class="card" id="voteCard" style="display:none;">
-      <div class="user-bar">
+  <div class="wrap">
+    <div class="card">
+      <div class="row between">
         <div>
-          <div id="voterEmail" style="font-weight:700;"></div>
-          <div id="voterDevice" class="muted"></div>
+          <h1>Yasa İttifakı Oylama</h1>
+          <p class="muted">81 kişiye oy · Kişi başı tam 50 oy · Üye başına en fazla 1 oy</p>
         </div>
         <div style="text-align:right;">
-          <div>Kalan Oy: <strong id="remainingVotes">50</strong> (Alt Limit: <strong>30</strong> / Üst Limit: <strong>50</strong>)</div>
-          <div style="margin-top:6px; display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">
-            <button class="secondary" type="button" style="padding:6px 10px; font-size:0.78rem;" onclick="clearMyPicks()">Seçimleri Sıfırla</button>
-            <button class="secondary" type="button" style="padding:6px 10px; font-size:0.78rem;" onclick="logoutGoogle()">Çıkış Yap</button>
+          <div class="muted">Bitiş: 2 Aralık 2026 · 21:00</div>
+          <div class="countdown" id="countdown">--:--:--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GİRİŞ -->
+    <div class="card login-box" id="loginView">
+      <h2>Giriş Yap</h2>
+      <p class="muted" style="margin-bottom:12px;">Size verilen kullanıcı adı ve şifre ile giriş yapın.</p>
+      <input type="text" id="loginUser" placeholder="Kullanıcı adı" autocomplete="username" />
+      <input type="password" id="loginPass" placeholder="Şifre" autocomplete="current-password" />
+      <button type="button" onclick="doLogin()" style="width:100%;">Giriş</button>
+      <p class="msg" id="loginMsg"></p>
+    </div>
+
+    <!-- OYUNCU -->
+    <div id="voterView" class="hidden">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <strong id="sessionUser"></strong>
+            <div class="muted" id="sessionRole"></div>
+          </div>
+          <button class="secondary" type="button" onclick="doLogout()">Çıkış</button>
+        </div>
+      </div>
+
+      <div class="banner" id="statusBanner"></div>
+
+      <div class="card" id="votePanel">
+        <div class="row between" style="margin-bottom:12px;">
+          <div class="stat">Kalan oy: <strong id="remainingCount">50</strong> / 50</div>
+          <div class="stat">Seçilen: <strong id="usedCount">0</strong></div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input type="text" id="searchBox" placeholder="Üye ara..." style="margin:0; flex:1;" oninput="renderMembers()" />
+        </div>
+        <div class="grid" id="membersList"></div>
+        <div class="row" style="margin-top:14px;">
+          <button id="saveBtn" type="button" disabled onclick="saveVotes()">Oyları Kaydet (50/50 gerekli)</button>
+          <button class="secondary" type="button" onclick="clearPicks()">Seçimleri Temizle</button>
+        </div>
+        <p class="msg" id="voteMsg"></p>
+      </div>
+
+      <div class="card hidden" id="resultsPanel">
+        <h2>Sonuçlar</h2>
+        <p class="muted" id="resultsMeta" style="margin-bottom:10px;"></p>
+        <div id="resultsList"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="adminView" class="hidden">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <strong>Admin: seroka</strong>
+            <div class="muted">Kim kime oy verdi · Kullanıcı yönetimi</div>
+          </div>
+          <button class="secondary" type="button" onclick="doLogout()">Çıkış</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between" style="margin-bottom:10px;">
+          <h2 style="margin:0;">Firebase kullanıcıları</h2>
+          <div class="row">
+            <button type="button" onclick="seedAccounts()">100 kullanıcıyı Firebase'e kaydet</button>
+            <button class="secondary" type="button" onclick="copyCreds()">Şifre listesini kopyala</button>
+            <button class="danger" type="button" onclick="resetVotes()">Tüm oyları sil</button>
           </div>
         </div>
-      </div>
-
-      <h2>Oylanacak İttifak Üyeleri (95 Kişi)</h2>
-      <p class="muted" style="margin-bottom:12px;">
-        Her üyeye <strong>en fazla 1 oy</strong> verebilir; kaydederken toplamda <strong>en az 30, en fazla 50 farklı üyeye</strong> oy dağıtmalısınız.
-      </p>
-
-      <div class="toolbar">
-        <input type="text" id="memberSearch" placeholder="Üye adı ara..." oninput="renderMembers()" />
-        <select id="rankFilter" onchange="renderMembers()">
-          <option value="ALL">Tüm Rütbeler (95)</option>
-          <option value="R5">R5 (1)</option>
-          <option value="R4">R4 (10)</option>
-          <option value="R3">R3 (51)</option>
-          <option value="R2">R2 (8)</option>
-          <option value="R1">R1 (25)</option>
-        </select>
-      </div>
-
-      <div class="member-grid" id="membersList"></div>
-
-      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <button id="saveVotesBtn" type="button" onclick="saveVotesToFirebase()">Oyları Kaydet</button>
-        <span class="muted" id="usedSummaryText">Kullanılan: 0 oy (Min 30 — Max 50)</span>
-      </div>
-      <p class="status-msg" id="voteStatus"></p>
-    </div>
-
-    <!-- Gerçek Zamanlı Anlık Sonuç Ekranı (Herkese Açık) -->
-    <div class="card" id="resultsCard" style="display:none;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
-        <div>
-          <h2>Anlık Canlı Oy Sonuçları (95 Kişilik Kadro)</h2>
-          <p class="muted">Her kullanıcının oyu kendi anahtarı altında saklanır ve anlık olarak tek bir toplamda birleştirilir.</p>
+        <p class="msg" id="adminMsg"></p>
+        <div style="max-height:220px; overflow:auto; margin-top:10px;">
+          <table class="creds">
+            <thead><tr><th>#</th><th>Username</th><th>Oyun adı</th><th>Şifre</th></tr></thead>
+            <tbody id="credsTable"></tbody>
+          </table>
         </div>
-        <span class="badge"><span class="dot live"></span>Gerçek Zamanlı Akış</span>
       </div>
-      <div class="info-banner">
-        Kimin kime oy verdiği yalnızca yönetici (<strong>seroka207@gmail.com</strong>) hesabına açıktır; diğer kullanıcılar yalnızca üye bazlı anlık toplam sonuçları görür.
-      </div>
-      <div id="resultsSummaryMeta" class="muted" style="margin-bottom:12px;"></div>
-      <div id="resultsList"></div>
-    </div>
 
-    <!-- Sadece Admin (seroka207@gmail.com) İçin Kimin Kime Oy Verdiği Ekranı -->
-    <div class="card" id="auditCard" style="display:none;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
-        <div>
-          <h2>Kimin Kime Oy Verdiği (Yönetici Paneli)</h2>
-          <p class="muted">Yalnızca <strong>seroka207@gmail.com</strong> tarafından görüntülenebilir.</p>
-        </div>
-        <button class="danger" type="button" onclick="resetAllVotesConfirm()">Tüm Oyları Sıfırla</button>
+      <div class="card">
+        <h2>Anlık sonuç özeti</h2>
+        <p class="muted" id="adminResultsMeta" style="margin-bottom:10px;"></p>
+        <div id="adminResultsList"></div>
       </div>
-      <input type="text" id="auditSearch" placeholder="Oy veren Gmail, cihaz veya oy alan üye ara..." oninput="renderAudit()" style="width:100%; margin-bottom:12px;" />
-      <div id="auditList"></div>
+
+      <div class="card">
+        <h2>Kim kime oy verdi</h2>
+        <input type="text" id="auditSearch" placeholder="Username veya üye ara..." oninput="renderAudit()" />
+        <div id="auditList"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
   <script>
-    const MIN_VOTES = 30;
-    const MAX_VOTES = 50;
+    const REQUIRED_VOTES = 50;
     const MAX_PER_MEMBER = 1;
-    const DB_PATH = "yasa_votes_v1";
-    const PUBLIC_SUMMARY_PATH = "yasa_public_totals_v1";
-    const PUBLIC_BY_VOTER_PATH = "yasa_public_by_voter_v1";
-    const ADMIN_EMAIL = "seroka207@gmail.com";
-    const DEVICE_LOCK_KEY = "yasa_device_lock_v1";
-    const DEVICE_ID_KEY = "yasa_device_id_v1";
+    const END_AT = new Date("2026-12-02T21:00:00+03:00");
+    const ROOT = "yasa_oylama_v2";
+    const ACCOUNTS_PATH = ROOT + "/accounts";
+    const VOTES_PATH = ROOT + "/votes";
+    const ADMIN_USER = "seroka";
+    const ADMIN_PASS = "yasaseroka";
 
-    // 95 Üyelik Kadro: 1 R5, 10 R4, 51 R3, 8 R2, 25 R1
+    // Guncel kadro (81 kisi)
     const RAW_MEMBERS = [
-      { id: "r5_1", name: "Özii ऐ", rank: "R5", cp: 0 },
-      { id: "r4_1", name: "HURRICANE", rank: "R4", cp: 128.3 },
-      { id: "r4_2", name: "EL SEROKA", rank: "R4", cp: 183.3 },
-      { id: "r4_3", name: "Commander 1bcd41178", rank: "R4", cp: 147.1 },
-      { id: "r4_4", name: "Mantar ヤ", rank: "R4", cp: 147.0 },
-      { id: "r4_5", name: "TACO 乂", rank: "R4", cp: 158.1 },
-      { id: "r4_6", name: "ToksikGollum々", rank: "R4", cp: 149.4 },
-      { id: "r4_7", name: "M E F T U N々", rank: "R4", cp: 139.7 },
-      { id: "r4_8", name: "S H E R I F F", rank: "R4", cp: 143.4 },
-      { id: "r4_9", name: "Quenn Lilyy 乂", rank: "R4", cp: 159.0 },
-      { id: "r4_10", name: "B A N K A I", rank: "R4", cp: 171.4 },
-      { id: "r3_1", name: "O N U R", rank: "R3", cp: 158.7 },
-      { id: "r3_2", name: "Asi Ruhh", rank: "R3", cp: 108.4 },
-      { id: "r3_3", name: "SΣZΘSΔZ", rank: "R3", cp: 127.8 },
-      { id: "r3_4", name: "Gülayımsı", rank: "R3", cp: 152.4 },
-      { id: "r3_5", name: "Geylaniii", rank: "R3", cp: 121.4 },
-      { id: "r3_6", name: "ALABORA乂", rank: "R3", cp: 131.2 },
-      { id: "r3_7", name: "BEN EFSANEYİMツ", rank: "R3", cp: 132.4 },
-      { id: "r3_8", name: "AYAANO", rank: "R3", cp: 108.2 },
-      { id: "r3_9", name: "Nikudon", rank: "R3", cp: 121.1 },
-      { id: "r3_10", name: "1يماني هيبه", rank: "R3", cp: 111.0 },
-      { id: "r3_11", name: "K U R T 6 1", rank: "R3", cp: 132.8 },
-      { id: "r3_12", name: "bgrdmrl", rank: "R3", cp: 116.7 },
-      { id: "r3_13", name: "SİR x WALLEYY", rank: "R3", cp: 110.3 },
-      { id: "r3_14", name: "SERDENGEÇTİ", rank: "R3", cp: 115.4 },
-      { id: "r3_15", name: "Pedro البربري", rank: "R3", cp: 105.0 },
-      { id: "r3_16", name: "Tâkø", rank: "R3", cp: 127.7 },
-      { id: "r3_17", name: "ElRoNd", rank: "R3", cp: 101.9 },
-      { id: "r3_18", name: "RoNiN29", rank: "R3", cp: 126.0 },
-      { id: "r3_19", name: "cagrijk", rank: "R3", cp: 135.1 },
-      { id: "r3_20", name: "UgurKLK", rank: "R3", cp: 0 },
-      { id: "r3_21", name: "Oğuz Göztepe", rank: "R3", cp: 109.3 },
-      { id: "r3_22", name: "MangalWariors", rank: "R3", cp: 106.4 },
-      { id: "r3_23", name: "İHTİYAR DAYI", rank: "R3", cp: 125.4 },
-      { id: "r3_24", name: "Hey KeL", rank: "R3", cp: 130.5 },
-      { id: "r3_25", name: "HKMTechxylit", rank: "R3", cp: 134.0 },
-      { id: "r3_26", name: "xhunter ツ", rank: "R3", cp: 184.3 },
-      { id: "r3_27", name: "Emilio Escobar", rank: "R3", cp: 110.9 },
-      { id: "r3_28", name: "MigoOo0", rank: "R3", cp: 101.6 },
-      { id: "r3_29", name: "eiraviora", rank: "R3", cp: 130.9 },
-      { id: "r3_30", name: "HELVA", rank: "R3", cp: 123.4 },
-      { id: "r3_31", name: "HERBAWY", rank: "R3", cp: 108.4 },
-      { id: "r3_32", name: "x War Lord x", rank: "R3", cp: 122.3 },
-      { id: "r3_33", name: "亗EXCELLENCY亗", rank: "R3", cp: 138.4 },
-      { id: "r3_34", name: "Commander194A", rank: "R3", cp: 133.9 },
-      { id: "r3_35", name: "yAsAGodFather", rank: "R3", cp: 115.3 },
-      { id: "r3_36", name: "7unç", rank: "R3", cp: 111.4 },
-      { id: "r3_37", name: "SA N C AK", rank: "R3", cp: 114.7 },
-      { id: "r3_38", name: "ĞĤÄŻÄ", rank: "R3", cp: 120.9 },
-      { id: "r3_39", name: "ESOS10", rank: "R3", cp: 159.2 },
-      { id: "r3_40", name: "betusperi", rank: "R3", cp: 140.2 },
-      { id: "r3_41", name: "Aykut", rank: "R3", cp: 106.0 },
-      { id: "r3_42", name: "20Horozkentli20", rank: "R3", cp: 104.3 },
-      { id: "r3_43", name: "亗JØKER亗", rank: "R3", cp: 120.0 },
-      { id: "r3_44", name: "Mutibey", rank: "R3", cp: 88.0 },
-      { id: "r3_45", name: "MyShaylaఇ", rank: "R3", cp: 181.6 },
-      { id: "r3_46", name: "Madam LilÖzGül", rank: "R3", cp: 131.3 },
-      { id: "r3_47", name: "resistanceTr", rank: "R3", cp: 85.8 },
-      { id: "r3_48", name: "EL PATRÒN", rank: "R3", cp: 108.3 },
-      { id: "r3_49", name: "Just A Bush", rank: "R3", cp: 131.0 },
-      { id: "r3_50", name: "U N O", rank: "R3", cp: 145.7 },
-      { id: "r3_51", name: "Banshee64", rank: "R3", cp: 95.5 },
-      { id: "r2_1", name: "MiHo", rank: "R2", cp: 156.7 },
-      { id: "r2_2", name: "emel35", rank: "R2", cp: 137.8 },
-      { id: "r2_3", name: "Saif Allah", rank: "R2", cp: 125.7 },
-      { id: "r2_4", name: "KATEツ", rank: "R2", cp: 102.8 },
-      { id: "r2_5", name: "TANRININKULU", rank: "R2", cp: 120.6 },
-      { id: "r2_6", name: "MyLumínary", rank: "R2", cp: 166.2 },
-      { id: "r2_7", name: "d MATT b", rank: "R2", cp: 148.0 },
-      { id: "r2_8", name: "YASALANDIK", rank: "R2", cp: 131.0 },
-      { id: "r1_1", name: "Yasay07", rank: "R1", cp: 105.4 },
-      { id: "r1_2", name: "peçe53", rank: "R1", cp: 108.1 },
-      { id: "r1_3", name: "ReSpeCT", rank: "R1", cp: 107.1 },
-      { id: "r1_4", name: "K O R II", rank: "R1", cp: 104.6 },
-      { id: "r1_5", name: "HasaN19031903", rank: "R1", cp: 148.6 },
-      { id: "r1_6", name: "Lycntzz", rank: "R1", cp: 87.9 },
-      { id: "r1_7", name: "xX Commander Quen Xx", rank: "R1", cp: 94.3 },
-      { id: "r1_8", name: "Snnkrs", rank: "R1", cp: 134.3 },
-      { id: "r1_9", name: "Ömertugrul69", rank: "R1", cp: 85.8 },
-      { id: "r1_10", name: "Im RajjMaholtraa", rank: "R1", cp: 96.6 },
-      { id: "r1_11", name: "OmrGnyy", rank: "R1", cp: 98.3 },
-      { id: "r1_12", name: "Aze Of Legends", rank: "R1", cp: 95.8 },
-      { id: "r1_13", name: "Syatkın", rank: "R1", cp: 85.9 },
-      { id: "r1_14", name: "NothingGone", rank: "R1", cp: 91.8 },
-      { id: "r1_15", name: "V3X4666", rank: "R1", cp: 105.4 },
-      { id: "r1_16", name: "YASALANDIK", rank: "R1", cp: 144.8 },
-      { id: "r1_17", name: "E S T O", rank: "R1", cp: 105.7 },
-      { id: "r1_18", name: "Şüheda253", rank: "R1", cp: 100.6 },
-      { id: "r1_19", name: "Big irvo", rank: "R1", cp: 123.0 },
-      { id: "r1_20", name: "Tyypkrkmz", rank: "R1", cp: 105.5 },
-      { id: "r1_21", name: "AYAZ 1453", rank: "R1", cp: 99.6 },
-      { id: "r1_22", name: "Tulgarツ", rank: "R1", cp: 98.0 },
-      { id: "r1_23", name: "KARABEYYY", rank: "R1", cp: 101.7 },
-      { id: "r1_24", name: "JemeDusun", rank: "R1", cp: 94.0 },
-      { id: "r1_25", name: "BOZOK ツ", rank: "R1", cp: 130.4 }
+      { id: "m_001", name: "Quenn Lilyy 〆" },
+      { id: "m_002", name: "Mantar ヤ" },
+      { id: "m_003", name: "Mutïbey" },
+      { id: "m_004", name: "S H E R I F F" },
+      { id: "m_005", name: "B a Z ö ö  K a" },
+      { id: "m_006", name: "AYAANO" },
+      { id: "m_007", name: "M E F T U N々" },
+      { id: "m_008", name: "B A NK A I" },
+      { id: "m_009", name: "Commaⁿᵈᵉʳ194A" },
+      { id: "m_010", name: "U  N  O" },
+      { id: "m_011", name: "İHTİYAR DAYI" },
+      { id: "m_012", name: "Geylaniii" },
+      { id: "m_013", name: "Migo0o0" },
+      { id: "m_014", name: "bgrdmrl" },
+      { id: "m_015", name: "SERDENGEÇTi" },
+      { id: "m_016", name: "Tâкø" },
+      { id: "m_017", name: "RoNiN29" },
+      { id: "m_018", name: "Just A Bush" },
+      { id: "m_019", name: "EL PATRÒN" },
+      { id: "m_020", name: "UgurKLK" },
+      { id: "m_021", name: "ʸᴬˢᴬGodFather" },
+      { id: "m_022", name: "MangalWariors" },
+      { id: "m_023", name: "ToksikGollum々" },
+      { id: "m_024", name: "ᴴᴷᴹTechxylit" },
+      { id: "m_025", name: "Nikudon" },
+      { id: "m_026", name: "cagrijk" },
+      { id: "m_027", name: "ElRoNd" },
+      { id: "m_028", name: "HELVA" },
+      { id: "m_029", name: "ЅΣZΘЅΔZ" },
+      { id: "m_030", name: "betusperi" },
+      { id: "m_031", name: "ĞĤÄŻÄ" },
+      { id: "m_032", name: "x War Lord x" },
+      { id: "m_033", name: "MyShaylaఇ" },
+      { id: "m_034", name: "亗EXCELLENCY亗" },
+      { id: "m_035", name: "Hey KeL" },
+      { id: "m_036", name: "Gülayımsı" },
+      { id: "m_037", name: "Emilio Escobar" },
+      { id: "m_038", name: "xhunter ツ" },
+      { id: "m_039", name: "SİR x WALLEYY" },
+      { id: "m_040", name: "亗 SHADOW 亗" },
+      { id: "m_041", name: "Asi Ruhh" },
+      { id: "m_042", name: "SA N C AK" },
+      { id: "m_043", name: "7unç" },
+      { id: "m_044", name: "ALABORAメ" },
+      { id: "m_045", name: "20Horozkentli20" },
+      { id: "m_046", name: "K U R T 6 1" },
+      { id: "m_047", name: "HERBAWY" },
+      { id: "m_048", name: "ESOS10" },
+      { id: "m_049", name: "O NU R" },
+      { id: "m_050", name: "eiraviora" },
+      { id: "m_051", name: "Madam LilÖzGül" },
+      { id: "m_052", name: "A y k u t" },
+      { id: "m_053", name: "resistanceTr" },
+      { id: "m_054", name: "Banshee64" },
+      { id: "m_055", name: "Oğuz Göztepe" },
+      { id: "m_056", name: "BEN EFSANEYİMッ" },
+      { id: "m_057", name: "亗 J Ø K E R 亗" },
+      { id: "m_058", name: "Pedro البربري" },
+      { id: "m_059", name: "ᴹⁱᴴᵒ" },
+      { id: "m_060", name: "d MATT b" },
+      { id: "m_061", name: "TANRININKULU" },
+      { id: "m_062", name: "MyLumínary" },
+      { id: "m_063", name: "NothingGone" },
+      { id: "m_064", name: "Yasay07" },
+      { id: "m_065", name: "K O R II" },
+      { id: "m_066", name: "Syatkın" },
+      { id: "m_067", name: "Tyypkrkmz" },
+      { id: "m_068", name: "TACO 〆" },
+      { id: "m_069", name: "Im RajjMaholtraa" },
+      { id: "m_070", name: "Tulgarツ" },
+      { id: "m_071", name: "Ömertugrul69" },
+      { id: "m_072", name: "E S T O" },
+      { id: "m_073", name: "peçe53" },
+      { id: "m_074", name: "ReSpeCT" },
+      { id: "m_075", name: "Snnkrs" },
+      { id: "m_076", name: "OmrGnyy" },
+      { id: "m_077", name: "Lycntzz" },
+      { id: "m_078", name: "HasaN19031903" },
+      { id: "m_079", name: "Big irvo" },
+      { id: "m_080", name: "AYAZ 1453" },
+      { id: "m_081", name: "Y A S A L A N D I K" },
     ];
 
-    const MEMBERS = RAW_MEMBERS.map((m, idx) => ({
-      ...m,
-      order: idx + 1
+    function shuffleMembers(list) {
+      const arr = list.map((m) => ({ ...m }));
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr.map((m, i) => ({ ...m, order: i + 1 }));
+    }
+
+    // Her sayfa yüklemesinde üye listesini rastgele sırala
+    const MEMBERS = shuffleMembers(RAW_MEMBERS);
+
+    // 100 oyuncu hesabı: [username, password]
+    const VOTER_CREDS = [
+      ["yasa001","Erdadi0Z"],["yasa002","yNXMvugP"],["yasa003","0YzRUUv1"],["yasa004","HqIdZrHM"],["yasa005","dus6hAp8"],
+      ["yasa006","uo4ucOpE"],["yasa007","m6LS88eQ"],["yasa008","OoFHXigR"],["yasa009","cLUSj3zA"],["yasa010","vRxycfkp"],
+      ["yasa011","V0ePrmy8"],["yasa012","cjgJzbFM"],["yasa013","ApO9C5v2"],["yasa014","dZ7Q94hY"],["yasa015","nrmV4LMC"],
+      ["yasa016","8ycV5e6w"],["yasa017","N1FrwN5H"],["yasa018","JRtboZgu"],["yasa019","bYmKAhnu"],["yasa020","3pp10yPP"],
+      ["yasa021","9jERY9QK"],["yasa022","9b0UqVkW"],["yasa023","rfaSrN32"],["yasa024","SiGvyLZk"],["yasa025","HIyPc7r1"],
+      ["yasa026","2qGtQ7EK"],["yasa027","Qf9GV8YA"],["yasa028","9oFr8HLa"],["yasa029","IM9yDiyn"],["yasa030","1szqH1VG"],
+      ["yasa031","TLk1Vpr8"],["yasa032","sS4B5qCO"],["yasa033","0fnmptfD"],["yasa034","gL2GiDEd"],["yasa035","bfBW6Ths"],
+      ["yasa036","8nTCMEaK"],["yasa037","C33mjYTe"],["yasa038","91KMLLM3"],["yasa039","3OskybWN"],["yasa040","xOfy1r34"],
+      ["yasa041","5rRq80Rl"],["yasa042","q7dl4mV6"],["yasa043","tRu22rlg"],["yasa044","tvwGPj6G"],["yasa045","oyuf9C5D"],
+      ["yasa046","jVenUA50"],["yasa047","ESSB3RXl"],["yasa048","13vRnCjt"],["yasa049","dKXlzOOB"],["yasa050","NNciEHVp"],
+      ["yasa051","hdI1v1wx"],["yasa052","7V30gxAQ"],["yasa053","Ym0JcO6e"],["yasa054","uP0tcLUu"],["yasa055","HPqho3Ej"],
+      ["yasa056","6Eark3HR"],["yasa057","p7HhQ8vt"],["yasa058","fM4XAk6R"],["yasa059","57Uu17st"],["yasa060","bLLXZG2k"],
+      ["yasa061","wcgZ1ZW3"],["yasa062","83hWNNf9"],["yasa063","UDqoMJsA"],["yasa064","XGveGSy6"],["yasa065","WjRGsrYb"],
+      ["yasa066","huxoHt9j"],["yasa067","9h6L4hkr"],["yasa068","ilh3KODU"],["yasa069","0bSORgsj"],["yasa070","o3Xz9wkL"],
+      ["yasa071","IX1GTMsJ"],["yasa072","AKjS8orw"],["yasa073","VJqHa9Rj"],["yasa074","kpfAVdrn"],["yasa075","15PxtZP0"],
+      ["yasa076","cvfixesL"],["yasa077","0lyLHLwQ"],["yasa078","J3Jr34VJ"],["yasa079","lo1hpv6O"],["yasa080","7q5n9n5j"],
+      ["yasa081","xuAD5iUN"],["yasa082","fGzcDqxg"],["yasa083","kvyPYaRc"],["yasa084","G5FsWeSY"],["yasa085","QWRwEL5S"],
+      ["yasa086","EsOkws1K"],["yasa087","pMQRVK2X"],["yasa088","UIgymqiZ"],["yasa089","YLgg0ZCQ"],["yasa090","9FBiHagx"],
+      ["yasa091","FmTv0AFU"],["yasa092","Fmq3ZrBd"],["yasa093","YzzU7Ro9"],["yasa094","85kZ64s2"],["yasa095","SUSa8Epm"],
+      ["yasa096","2ye5ooe2"],["yasa097","68RGn9Qb"],["yasa098","Mvrsy2aJ"],["yasa099","NJiFBCgD"],["yasa100","1sTHhro7"]
+    ];
+
+    // username -> oyun içi isim (ilk 81 üye listesiyle eşleşir)
+    const VOTER_ACCOUNTS = VOTER_CREDS.map(([username, password], i) => ({
+      username,
+      password,
+      gameName: RAW_MEMBERS[i] ? RAW_MEMBERS[i].name : ("Yedek " + String(i - RAW_MEMBERS.length + 1))
     }));
+
+    function getGameName(username) {
+      const acc = VOTER_ACCOUNTS.find((a) => a.username === username);
+      return acc ? acc.gameName : "";
+    }
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4YVf0Iv6ND2idkiWoyTdqqvVmypIxwGg",
@@ -516,688 +441,455 @@
       measurementId: "G-852PY5LKRH"
     };
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-
-    const auth = firebase.auth();
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
-    const googleProvider = new firebase.auth.GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
-    let currentUser = null;
-    let isAdmin = false;
-    let userPicks = {};
-    let allVotesData = {};
-    let publicTotalsData = null;
-    let publicByVoterData = {};
-    let activeTab = "vote";
+    let session = null; // { username, role }
+    let picks = {};
+    let allVotes = {};
+    let votingEnded = false;
 
-    function normalizePickValue(val) {
-      return Number(val) > 0 ? MAX_PER_MEMBER : 0;
+    async function sha256(text) {
+      const data = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
 
-    function checkIsAdmin(user) {
-      if (!user || !user.email) return false;
-      return user.email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    function isEnded() {
+      return Date.now() >= END_AT.getTime();
     }
 
-    function getDeviceId() {
-      let devId = localStorage.getItem(DEVICE_ID_KEY);
-      if (!devId) {
-        devId = "dev_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
-        localStorage.setItem(DEVICE_ID_KEY, devId);
-      }
-      return devId;
+    function usedCount() {
+      return Object.values(picks).filter((v) => v === 1).length;
     }
 
-    function getLockedGmailForDevice() {
-      return (localStorage.getItem(DEVICE_LOCK_KEY) || "").trim().toLowerCase();
+    function updateVoteStats() {
+      const used = usedCount();
+      const remaining = REQUIRED_VOTES - used;
+      document.getElementById("usedCount").textContent = String(used);
+      document.getElementById("remainingCount").textContent = String(Math.max(0, remaining));
+      const btn = document.getElementById("saveBtn");
+      const canSave = !votingEnded && used === REQUIRED_VOTES;
+      btn.disabled = !canSave;
+      btn.textContent = canSave
+        ? "Oyları Kaydet"
+        : `Oyları Kaydet (${used}/${REQUIRED_VOTES} gerekli)`;
     }
 
-    function lockDeviceToGmail(email) {
-      if (email) {
-        localStorage.setItem(DEVICE_LOCK_KEY, email.trim().toLowerCase());
+    function tickCountdown() {
+      const el = document.getElementById("countdown");
+      const diff = END_AT.getTime() - Date.now();
+      if (diff <= 0) {
+        el.textContent = "OYLAMA BİTTİ";
+        el.classList.add("ended");
+        if (!votingEnded) {
+          votingEnded = true;
+          onVotingStateChange();
+        }
+        return;
       }
+      votingEnded = false;
+      const totalSec = Math.floor(diff / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      el.textContent = d > 0
+        ? `${d}g ${pad(h)}:${pad(m)}:${pad(s)}`
+        : `${pad(h)}:${pad(m)}:${pad(s)}`;
+      el.classList.remove("ended");
     }
 
-    function refreshDeviceLockBanner() {
-      const banner = document.getElementById("deviceLockInfo");
-      const locked = getLockedGmailForDevice();
-      if (locked) {
-        banner.style.display = "block";
-        banner.textContent = `Bu cihaz ${locked} Gmail hesabına kilitlenmiştir. Farklı bir Gmail ile giriş yapılamaz.`;
-      } else {
-        banner.style.display = "none";
-        banner.textContent = "";
-      }
+    function setMsg(id, text, isErr) {
+      const el = document.getElementById(id);
+      el.className = "msg" + (isErr ? " err" : "");
+      el.textContent = text || "";
     }
 
-    function setDbStatus(state, text) {
-      const dot = document.getElementById("dbDot");
-      const label = document.getElementById("dbText");
-      dot.className = "dot" + (state === "live" ? " live" : state === "err" ? " err" : "");
-      label.textContent = text;
+    function showView(name) {
+      document.getElementById("loginView").classList.toggle("hidden", name !== "login");
+      document.getElementById("voterView").classList.toggle("hidden", name !== "voter");
+      document.getElementById("adminView").classList.toggle("hidden", name !== "admin");
     }
 
-    db.ref(".info/connected").on("value", (snap) => {
-      if (snap.val() === true) {
-        setDbStatus("live", "Canlı (Firebase)");
-      } else {
-        setDbStatus("", "Bağlanıyor...");
+    async function doLogin() {
+      const username = (document.getElementById("loginUser").value || "").trim().toLowerCase();
+      const password = document.getElementById("loginPass").value || "";
+      if (!username || !password) {
+        setMsg("loginMsg", "Kullanıcı adı ve şifre gerekli.", true);
+        return;
       }
-    });
 
-    db.ref(PUBLIC_SUMMARY_PATH).on("value", (snap) => {
-      publicTotalsData = snap.val();
-      renderResults();
-    }, (err) => {
-      console.error("Özet okuma hatası:", err);
-    });
-
-    db.ref(PUBLIC_BY_VOTER_PATH).on("value", (snap) => {
-      publicByVoterData = snap.val() || {};
-      if (currentUser && !allVotesData[getSafeVoterKey(currentUser.uid)]) {
-        loadUserPicksFromPublicByVoter();
+      if (username === ADMIN_USER && password === ADMIN_PASS) {
+        session = { username: ADMIN_USER, role: "admin" };
+        localStorage.setItem("yasa_session_v2", JSON.stringify(session));
+        enterAdmin();
+        return;
       }
-      renderResults();
-    }, (err) => {
-      console.error("Kullanıcı özetleri okuma hatası:", err);
-    });
 
-    db.ref(DB_PATH).on("value", (snap) => {
-      allVotesData = snap.val() || {};
-      if (currentUser) {
-        loadUserPicksFromData();
-      }
-      renderResults();
-      if (isAdmin) {
-        renderAudit();
-      }
-    }, () => {
-      if (!isAdmin) {
-        renderResults();
-      } else {
-        setDbStatus("err", "Yetki/Bağlantı Hatası");
-      }
-    });
-
-    function getSafeVoterKey(uid) {
-      return "voter_" + uid.replace(/[^a-zA-Z0-9_-]/g, "_");
-    }
-
-    async function loginWithGoogle() {
-      const statusEl = document.getElementById("loginStatus");
-      statusEl.className = "status-msg";
-      statusEl.textContent = "Google giriş ekranı açılıyor...";
       try {
-        await auth.signInWithPopup(googleProvider);
+        const snap = await db.ref(ACCOUNTS_PATH + "/" + username).once("value");
+        const acc = snap.val();
+        if (!acc || !acc.passwordHash) {
+          setMsg("loginMsg", "Kullanıcı bulunamadı. Admin önce hesapları Firebase'e kaydetmeli.", true);
+          return;
+        }
+        const hash = await sha256(password);
+        if (hash !== acc.passwordHash) {
+          setMsg("loginMsg", "Şifre hatalı.", true);
+          return;
+        }
+        session = { username, role: "voter", gameName: (acc.gameName || getGameName(username) || username) };
+        localStorage.setItem("yasa_session_v2", JSON.stringify(session));
+        await enterVoter();
       } catch (err) {
-        if (
-          err.code === "auth/popup-blocked" ||
-          err.code === "auth/popup-closed-by-user" ||
-          err.code === "auth/operation-not-supported-in-this-environment"
-        ) {
-          await auth.signInWithRedirect(googleProvider);
-        } else {
-          statusEl.className = "status-msg error-msg";
-          statusEl.textContent = "Giriş hatası: " + err.message;
-        }
+        const hint = /permission/i.test(err.message || "")
+          ? " Firebase Rules kapalı. Console → Realtime Database → Rules kısmına .read/.write true yazıp Publish et."
+          : "";
+        setMsg("loginMsg", "Giriş hatası: " + err.message + hint, true);
       }
     }
 
-    async function logoutGoogle() {
-      await auth.signOut();
+    function doLogout() {
+      session = null;
+      picks = {};
+      localStorage.removeItem("yasa_session_v2");
+      showView("login");
+      setMsg("loginMsg", "");
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
     }
 
-    auth.getRedirectResult().catch((err) => {
-      const statusEl = document.getElementById("loginStatus");
-      if (err && err.message) {
-        statusEl.className = "status-msg error-msg";
-        statusEl.textContent = "Yönlendirme hatası: " + err.message;
-      }
-    });
+    async function enterVoter() {
+      showView("voter");
+      const gameName = session.gameName || getGameName(session.username) || session.username;
+      session.gameName = gameName;
+      document.getElementById("sessionUser").textContent = gameName;
+      document.getElementById("sessionRole").textContent = "Hesap: " + session.username;
+      picks = {};
+      MEMBERS.forEach((m) => { picks[m.id] = 0; });
 
-    auth.onAuthStateChanged(async (user) => {
-      refreshDeviceLockBanner();
-      const loginStatus = document.getElementById("loginStatus");
-      const roleBadge = document.getElementById("roleBadge");
-      const tabAuditBtn = document.getElementById("tabAuditBtn");
-
-      if (!user) {
-        currentUser = null;
-        isAdmin = false;
-        roleBadge.style.display = "none";
-        tabAuditBtn.style.display = "none";
-        if (activeTab === "audit") activeTab = "results";
-        updatePanels();
-        renderPreviewRoster();
-        return;
-      }
-
-      const incomingEmail = (user.email || "").trim().toLowerCase();
-      const lockedEmail = getLockedGmailForDevice();
-
-      if (lockedEmail && incomingEmail && incomingEmail !== lockedEmail) {
-        loginStatus.className = "status-msg error-msg";
-        loginStatus.textContent = `Bu cihaz yalnızca ${lockedEmail} hesabına kilitli. (${incomingEmail} ile giriş engellendi)`;
-        await auth.signOut();
-        return;
-      }
-
-      const devId = getDeviceId();
-      const conflictEntry = Object.values(allVotesData).find((entry) => {
-        if (!entry || !entry.deviceId || !entry.email) return false;
-        return entry.deviceId === devId && entry.email.toLowerCase() !== incomingEmail;
-      });
-
-      if (conflictEntry) {
-        lockDeviceToGmail(conflictEntry.email);
-        refreshDeviceLockBanner();
-        loginStatus.className = "status-msg error-msg";
-        loginStatus.textContent = `Bu cihazda daha önce ${conflictEntry.email} kullanılmış. Başka Gmail ile giriş yapılamaz.`;
-        await auth.signOut();
-        return;
-      }
-
-      if (incomingEmail) {
-        lockDeviceToGmail(incomingEmail);
-        refreshDeviceLockBanner();
-      }
-
-      currentUser = user;
-      isAdmin = checkIsAdmin(user);
-      loginStatus.textContent = "";
-
-      if (isAdmin) {
-        roleBadge.style.display = "inline-flex";
-        roleBadge.textContent = "ADMIN";
-        tabAuditBtn.style.display = "inline-block";
-      } else {
-        roleBadge.style.display = "none";
-        tabAuditBtn.style.display = "none";
-        if (activeTab === "audit") activeTab = "vote";
-      }
-
-      document.getElementById("voterEmail").textContent = user.email || user.displayName || user.uid;
-      document.getElementById("voterDevice").textContent =
-        `Cihaz ID: ${devId} • Tek Gmail Kilitli${isAdmin ? " • Yönetici Yetkisi Aktif" : ""}`;
-
-      loadUserPicksFromData();
-      updatePanels();
-      if (isAdmin) renderAudit();
-    });
-
-    function renderPreviewRoster() {
-      const listEl = document.getElementById("previewRosterList");
-      if (!listEl) return;
-
-      const q = (document.getElementById("previewSearch").value || "").trim().toLowerCase();
-      const rank = document.getElementById("previewRankFilter").value;
-
-      const filtered = MEMBERS.filter((m) => {
-        const matchesRank = rank === "ALL" || m.rank === rank;
-        const matchesQuery = !q || m.name.toLowerCase().includes(q) || m.rank.toLowerCase().includes(q);
-        return matchesRank && matchesQuery;
-      });
-
-      listEl.innerHTML = "";
-      filtered.forEach((m) => {
-        const div = document.createElement("div");
-        div.className = "roster-card-static";
-        div.innerHTML = `
-          <div>
-            <span class="member-name">${m.name}</span>
-            <span class="rank-tag">${m.rank}</span>
-            <div class="member-sub">CP: ${m.cp} • En fazla 1 oy</div>
-          </div>
-          <span class="roster-num">#${m.order}</span>
-        `;
-        listEl.appendChild(div);
-      });
-    }
-
-    function applySanitizedPicks(rawPicks) {
-      userPicks = {};
-      let budgetLeft = MAX_VOTES;
-      MEMBERS.forEach((m) => {
-        const normalized = normalizePickValue(rawPicks && rawPicks[m.id]);
-        if (normalized > 0 && budgetLeft > 0) {
-          userPicks[m.id] = MAX_PER_MEMBER;
-          budgetLeft -= MAX_PER_MEMBER;
-        } else {
-          userPicks[m.id] = 0;
-        }
-      });
-      renderMembers();
-    }
-
-    function loadUserPicksFromPublicByVoter() {
-      if (!currentUser) return;
-      const voterKey = getSafeVoterKey(currentUser.uid);
-      const pubEntry = publicByVoterData[voterKey] || {};
-      applySanitizedPicks(pubEntry.picks || {});
-    }
-
-    function loadUserPicksFromData() {
-      if (!currentUser) return;
-      const voterKey = getSafeVoterKey(currentUser.uid);
-      const existing = allVotesData[voterKey];
+      const voteSnap = await db.ref(VOTES_PATH + "/" + session.username).once("value");
+      const existing = voteSnap.val();
       if (existing && existing.picks) {
-        applySanitizedPicks(existing.picks);
+        MEMBERS.forEach((m) => {
+          picks[m.id] = existing.picks[m.id] === 1 ? 1 : 0;
+        });
+      }
+
+      onVotingStateChange();
+      renderMembers();
+      updateVoteStats();
+    }
+
+    function enterAdmin() {
+      showView("admin");
+      renderCredsTable();
+      renderAudit();
+      renderResults("adminResultsList", "adminResultsMeta");
+      setMsg("adminMsg", "");
+    }
+
+    function onVotingStateChange() {
+      const banner = document.getElementById("statusBanner");
+      const votePanel = document.getElementById("votePanel");
+      const resultsPanel = document.getElementById("resultsPanel");
+
+      if (votingEnded || isEnded()) {
+        votingEnded = true;
+        banner.className = "banner ok";
+        banner.textContent = "Oylama sona erdi. Sonuçlar herkese açıktır.";
+        votePanel.classList.add("hidden");
+        resultsPanel.classList.remove("hidden");
+        renderResults("resultsList", "resultsMeta");
       } else {
-        loadUserPicksFromPublicByVoter();
+        banner.className = "banner";
+        banner.textContent = "Tam 50 üye seçin. Kaydet butonu 50 seçimden sonra aktif olur. Her üyeye en fazla 1 oy.";
+        votePanel.classList.remove("hidden");
+        resultsPanel.classList.add("hidden");
       }
-    }
-
-    function getUsedVotes() {
-      return Object.values(userPicks).reduce((sum, v) => sum + normalizePickValue(v), 0);
-    }
-
-    function changeMemberVote(memberId, delta) {
-      const currentVal = normalizePickValue(userPicks[memberId]);
-      const used = getUsedVotes();
-      const nextVal = currentVal + delta;
-      const msg = document.getElementById("voteStatus");
-
-      if (nextVal < 0) return;
-
-      if (nextVal > MAX_PER_MEMBER) {
-        msg.className = "status-msg error-msg";
-        msg.textContent = `Bir üyeye en fazla ${MAX_PER_MEMBER} oy verebilirsiniz.`;
-        return;
-      }
-
-      if (delta > 0 && used + delta > MAX_VOTES) {
-        msg.className = "status-msg error-msg";
-        msg.textContent = `En fazla ${MAX_VOTES} üyeye oy verebilirsiniz.`;
-        return;
-      }
-
-      userPicks[memberId] = nextVal;
-      msg.className = "status-msg";
-      msg.textContent = "";
+      updateVoteStats();
       renderMembers();
     }
 
-    function clearMyPicks() {
-      userPicks = {};
-      MEMBERS.forEach((m) => { userPicks[m.id] = 0; });
-      const msg = document.getElementById("voteStatus");
-      msg.className = "status-msg";
-      msg.textContent = `Seçimler sıfırlandı (kaydetmek için en az ${MIN_VOTES}, en fazla ${MAX_VOTES} oy seçip 'Oyları Kaydet'e basın).`;
+    function togglePick(memberId) {
+      if (votingEnded || isEnded()) return;
+      const current = picks[memberId] === 1 ? 1 : 0;
+      if (current === 1) {
+        picks[memberId] = 0;
+      } else {
+        if (usedCount() >= REQUIRED_VOTES) {
+          setMsg("voteMsg", "En fazla 50 oy verebilirsiniz.", true);
+          return;
+        }
+        picks[memberId] = 1;
+      }
+      setMsg("voteMsg", "");
+      updateVoteStats();
+      renderMembers();
+    }
+
+    function clearPicks() {
+      if (votingEnded) return;
+      MEMBERS.forEach((m) => { picks[m.id] = 0; });
+      setMsg("voteMsg", "Seçimler temizlendi.");
+      updateVoteStats();
       renderMembers();
     }
 
     function renderMembers() {
-      const used = getUsedVotes();
-      const remaining = MAX_VOTES - used;
-      document.getElementById("remainingVotes").textContent = remaining;
-      document.getElementById("usedSummaryText").textContent = `Kullanılan: ${used} oy (Min ${MIN_VOTES} — Max ${MAX_VOTES})`;
+      const list = document.getElementById("membersList");
+      if (!list) return;
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const used = usedCount();
+      const locked = votingEnded || isEnded();
 
-      const q = (document.getElementById("memberSearch").value || "").trim().toLowerCase();
-      const rank = document.getElementById("rankFilter").value;
-
-      const filtered = MEMBERS.filter((m) => {
-        const matchesRank = rank === "ALL" || m.rank === rank;
-        const matchesQuery = !q || m.name.toLowerCase().includes(q) || m.rank.toLowerCase().includes(q);
-        return matchesRank && matchesQuery;
-      });
-
-      const listEl = document.getElementById("membersList");
-      listEl.innerHTML = "";
-
-      filtered.forEach((m) => {
-        const val = normalizePickValue(userPicks[m.id]);
-        const row = document.createElement("div");
-        row.className = "member-row" + (val > 0 ? " picked" : "");
-        row.innerHTML = `
+      list.innerHTML = "";
+      MEMBERS.filter((m) => {
+        if (q && !m.name.toLowerCase().includes(q)) return false;
+        return true;
+      }).forEach((m) => {
+        const selected = picks[m.id] === 1;
+        const disableNew = !selected && used >= REQUIRED_VOTES;
+        const div = document.createElement("div");
+        div.className = "member" + (selected ? " picked" : "") + ((locked || disableNew) && !selected ? " disabled" : "");
+        div.innerHTML = `
           <div>
-            <span class="member-name">${m.name}</span>
-            <span class="rank-tag">${m.rank}</span>
-            <div class="member-sub">#${m.order} • CP: ${m.cp} • Max 1 oy</div>
+            <span class="name">${m.name}</span>
+            <div class="sub">#${m.order}</div>
           </div>
-          <div class="vote-controls">
-            <button class="secondary" type="button" style="padding:5px 10px;" onclick="changeMemberVote('${m.id}', -1)" ${val <= 0 ? "disabled" : ""}>-</button>
-            <span class="vote-count">${val}</span>
-            <button type="button" style="padding:5px 10px;" onclick="changeMemberVote('${m.id}', 1)" ${val >= MAX_PER_MEMBER || remaining <= 0 ? "disabled" : ""}>+</button>
-          </div>
+          <button type="button" class="${selected ? "" : "secondary"}" ${locked ? "disabled" : ""}>
+            ${selected ? "Seçildi" : "Seç"}
+          </button>
         `;
-        listEl.appendChild(row);
-      });
-    }
-
-    async function syncPublicTotalsFromMap(voterMap) {
-      const totals = {};
-      MEMBERS.forEach((m) => { totals[m.id] = 0; });
-
-      let grandTotal = 0;
-      let voterCount = 0;
-
-      Object.values(voterMap || {}).forEach((entry) => {
-        if (!entry || !entry.picks) return;
-        let entryVotes = 0;
-        MEMBERS.forEach((m) => {
-          const v = normalizePickValue(entry.picks[m.id]);
-          if (v > 0 && entryVotes < MAX_VOTES) {
-            totals[m.id] += v;
-            grandTotal += v;
-            entryVotes += v;
-          }
-        });
-        voterCount += 1;
-      });
-
-      await db.ref(PUBLIC_SUMMARY_PATH).set({
-        counts: totals,
-        grandTotal,
-        voterCount,
-        updatedAt: new Date().toISOString()
-      });
-    }
-
-    async function saveVotesToFirebase() {
-      const msg = document.getElementById("voteStatus");
-      if (!currentUser) {
-        msg.className = "status-msg error-msg";
-        msg.textContent = "Önce Google ile giriş yapmalısınız.";
-        return;
-      }
-
-      const sanitized = {};
-      let used = 0;
-      MEMBERS.forEach((m) => {
-        const v = normalizePickValue(userPicks[m.id]);
-        if (v > 0 && used < MAX_VOTES) {
-          sanitized[m.id] = MAX_PER_MEMBER;
-          used += MAX_PER_MEMBER;
-        } else {
-          sanitized[m.id] = 0;
+        if (!locked) {
+          div.querySelector("button").onclick = () => togglePick(m.id);
+          div.onclick = (e) => {
+            if (e.target.tagName !== "BUTTON") togglePick(m.id);
+          };
         }
+        list.appendChild(div);
       });
-      userPicks = sanitized;
+    }
 
-      if (used < MIN_VOTES) {
-        msg.className = "status-msg error-msg";
-        msg.textContent = `En az ${MIN_VOTES} oy vermelisiniz. (Şu an seçili: ${used} oy)`;
+    async function saveVotes() {
+      if (!session || session.role !== "voter") return;
+      if (votingEnded || isEnded()) {
+        setMsg("voteMsg", "Oylama süresi doldu.", true);
+        return;
+      }
+      if (usedCount() !== REQUIRED_VOTES) {
+        setMsg("voteMsg", `Tam ${REQUIRED_VOTES} üye seçmelisiniz.`, true);
         return;
       }
 
-      if (used > MAX_VOTES) {
-        msg.className = "status-msg error-msg";
-        msg.textContent = `En fazla ${MAX_VOTES} oy verebilirsiniz. (Şu an seçili: ${used} oy)`;
-        return;
-      }
-
-      const voterKey = getSafeVoterKey(currentUser.uid);
-      const devId = getDeviceId();
-      const email = (currentUser.email || "").toLowerCase();
-      lockDeviceToGmail(email);
-
-      const picksByName = {};
-      MEMBERS.forEach((m) => {
-        if (sanitized[m.id] > 0) picksByName[m.name] = sanitized[m.id];
-      });
-
-      const nowIso = new Date().toISOString();
-      const publicVoterPayload = {
-        picks: sanitized,
-        totalVotes: used,
-        updatedAt: nowIso
-      };
-
-      const adminPayload = {
-        uid: currentUser.uid,
-        email: currentUser.email || "",
-        name: currentUser.displayName || "",
-        deviceId: devId,
-        picks: sanitized,
-        picksByName,
-        totalVotes: used,
-        updatedAt: nowIso
+      const payload = {
+        username: session.username,
+        gameName: session.gameName || getGameName(session.username) || session.username,
+        picks: { ...picks },
+        totalVotes: REQUIRED_VOTES,
+        updatedAt: new Date().toISOString()
       };
 
       try {
-        await db.ref(`${PUBLIC_BY_VOTER_PATH}/${voterKey}`).set(publicVoterPayload);
-
-        const freshVoterSnap = await db.ref(PUBLIC_BY_VOTER_PATH).once("value");
-        const latestVoters = freshVoterSnap.val() || {
-          ...publicByVoterData,
-          [voterKey]: publicVoterPayload
-        };
-        publicByVoterData = latestVoters;
-        await syncPublicTotalsFromMap(latestVoters);
-
-        await db.ref(`${DB_PATH}/${voterKey}`).set(adminPayload);
-        allVotesData = { ...allVotesData, [voterKey]: adminPayload };
-
-        msg.className = "status-msg";
-        msg.textContent = `Oylarınız kaydedildi (${used} oy • Min ${MIN_VOTES} / Max ${MAX_VOTES} • üye başı max 1 oy).`;
+        await db.ref(VOTES_PATH + "/" + session.username).set(payload);
+        setMsg("voteMsg", "Oylarınız kaydedildi (50/50).");
       } catch (err) {
-        msg.className = "status-msg error-msg";
-        msg.textContent = "Kayıt hatası: " + err.message;
+        setMsg("voteMsg", "Kayıt hatası: " + err.message, true);
       }
     }
 
-    function computeTotalsFromAvailableSources() {
+    function computeTotals() {
       const totals = {};
       MEMBERS.forEach((m) => { totals[m.id] = 0; });
-
-      let grandTotal = 0;
       let voterCount = 0;
-
-      const voterKeys = Object.keys(publicByVoterData || {});
-      if (voterKeys.length > 0) {
-        voterKeys.forEach((k) => {
-          const entry = publicByVoterData[k];
-          if (!entry || !entry.picks) return;
-          let entryVotes = 0;
-          MEMBERS.forEach((m) => {
-            const v = normalizePickValue(entry.picks[m.id]);
-            if (v > 0 && entryVotes < MAX_VOTES) {
-              totals[m.id] += v;
-              grandTotal += v;
-              entryVotes += v;
-            }
-          });
-          voterCount += 1;
-        });
-        return { totals, grandTotal, voterCount };
-      }
-
-      if (publicTotalsData && publicTotalsData.counts) {
-        MEMBERS.forEach((m) => {
-          totals[m.id] = Number(publicTotalsData.counts[m.id] || 0);
-        });
-        grandTotal = Number(publicTotalsData.grandTotal || 0);
-        voterCount = Number(publicTotalsData.voterCount || 0);
-        return { totals, grandTotal, voterCount };
-      }
-
-      Object.values(allVotesData).forEach((entry) => {
+      let grandTotal = 0;
+      Object.values(allVotes || {}).forEach((entry) => {
         if (!entry || !entry.picks) return;
-        let entryVotes = 0;
+        voterCount += 1;
         MEMBERS.forEach((m) => {
-          const v = normalizePickValue(entry.picks[m.id]);
-          if (v > 0 && entryVotes < MAX_VOTES) {
-            totals[m.id] += v;
-            grandTotal += v;
-            entryVotes += v;
+          if (entry.picks[m.id] === 1) {
+            totals[m.id] += 1;
+            grandTotal += 1;
           }
         });
-        voterCount += 1;
       });
-
-      return { totals, grandTotal, voterCount };
+      return { totals, voterCount, grandTotal };
     }
 
-    function renderResults() {
-      const listEl = document.getElementById("resultsList");
-      const metaEl = document.getElementById("resultsSummaryMeta");
+    function renderResults(listId, metaId) {
+      const listEl = document.getElementById(listId);
+      const metaEl = document.getElementById(metaId);
       if (!listEl || !metaEl) return;
-
-      const { totals, grandTotal, voterCount } = computeTotalsFromAvailableSources();
-      const maxVotesReceived = Math.max(0, ...MEMBERS.map((m) => totals[m.id] || 0));
-      metaEl.innerHTML = `Oylanacak Kişi: <strong>${MEMBERS.length}</strong> • Katılımcı Sayısı: <strong>${voterCount}</strong> • Toplam Kullanılan Oy: <strong>${grandTotal}</strong>`;
-
+      const { totals, voterCount, grandTotal } = computeTotals();
+      metaEl.textContent = `Katılımcı: ${voterCount} · Toplam oy: ${grandTotal}`;
+      const maxV = Math.max(0, ...Object.values(totals));
       const ranked = [...MEMBERS]
         .map((m) => ({ ...m, votes: totals[m.id] || 0 }))
         .sort((a, b) => b.votes - a.votes || a.order - b.order);
 
       listEl.innerHTML = "";
       ranked.forEach((m) => {
-        const pct = grandTotal > 0 ? ((m.votes / grandTotal) * 100).toFixed(1) : "0.0";
-        const barWidth = maxVotesReceived > 0 ? Math.round((m.votes / maxVotesReceived) * 100) : 0;
+        const pct = grandTotal ? ((m.votes / grandTotal) * 100).toFixed(1) : "0.0";
+        const w = maxV ? Math.round((m.votes / maxV) * 100) : 0;
         const div = document.createElement("div");
         div.className = "summary-item";
         div.innerHTML = `
           <div>
-            <span class="member-name">${m.name}</span>
-            <span class="rank-tag">${m.rank}</span>
-            <div class="member-sub">#${m.order} • CP: ${m.cp}</div>
+            <span class="name">${m.name}</span>
+            <div class="sub">#${m.order}</div>
           </div>
-          <div class="bar-wrap"><div class="bar-fill" style="width:${barWidth}%;"></div></div>
-          <div style="text-align:right; min-width:95px;">
-            <strong>${m.votes} oy</strong>
-            <span class="muted" style="margin-left:6px;">(%${pct})</span>
-          </div>
+          <div class="bar"><span style="width:${w}%"></span></div>
+          <div style="min-width:90px;text-align:right;"><strong>${m.votes}</strong> <span class="muted">(%${pct})</span></div>
         `;
         listEl.appendChild(div);
       });
     }
 
     function renderAudit() {
-      const auditEl = document.getElementById("auditList");
-      if (!auditEl) return;
-
-      if (!isAdmin) {
-        auditEl.innerHTML = `<p class="error-msg">Bu alan yalnızca ${ADMIN_EMAIL} hesabına açıktır.</p>`;
-        return;
-      }
-
+      const el = document.getElementById("auditList");
+      if (!el) return;
       const q = (document.getElementById("auditSearch").value || "").trim().toLowerCase();
       const memberMap = {};
-      MEMBERS.forEach((m) => { memberMap[m.id] = `${m.name} (${m.rank})`; });
+      MEMBERS.forEach((m) => { memberMap[m.id] = m.name; });
 
-      const entries = Object.values(allVotesData).filter((e) => e && e.picks);
-
-      const filtered = entries.filter((entry) => {
-        const email = (entry.email || "").toLowerCase();
-        const dev = (entry.deviceId || "").toLowerCase();
-        const votedNames = Object.entries(entry.picks || {})
-          .filter(([, count]) => normalizePickValue(count) > 0)
-          .map(([id, count]) => `${(memberMap[id] || id).toLowerCase()} ${normalizePickValue(count)}`)
+      const entries = Object.values(allVotes || {}).filter((e) => e && e.picks);
+      const filtered = entries.filter((e) => {
+        const u = (e.username || "").toLowerCase();
+        const gn = (e.gameName || getGameName(e.username) || "").toLowerCase();
+        const names = Object.entries(e.picks || {})
+          .filter(([, v]) => v === 1)
+          .map(([id]) => (memberMap[id] || id).toLowerCase())
           .join(" ");
-        return !q || email.includes(q) || dev.includes(q) || votedNames.includes(q);
+        return !q || u.includes(q) || gn.includes(q) || names.includes(q);
       });
 
-      auditEl.innerHTML = "";
-      if (filtered.length === 0) {
-        auditEl.innerHTML = `<p class="muted">Henüz kayıtlı oy bulunmuyor veya arama kriteriyle eşleşmedi.</p>`;
+      el.innerHTML = "";
+      if (!filtered.length) {
+        el.innerHTML = '<p class="muted">Henüz oy yok.</p>';
         return;
       }
 
-      filtered.forEach((entry) => {
-        const given = Object.entries(entry.picks || {})
-          .map(([id, count]) => [id, normalizePickValue(count)])
-          .filter(([, count]) => count > 0);
-
-        const pillsHtml = given.length
-          ? given.map(([id, count]) => `<span class="pill">${memberMap[id] || id}: <strong>${count} oy</strong></span>`).join("")
-          : `<span class="muted">Henüz oy dağıtımı yapılmamış.</span>`;
-
-        const card = document.createElement("div");
-        card.className = "audit-card";
-        card.innerHTML = `
-          <div class="audit-header">
-            <div>
-              <strong>${entry.email || "Bilinmeyen Hesap"}</strong>
-              <div class="muted">Cihaz: ${entry.deviceId || "-"}</div>
+      filtered
+        .sort((a, b) => (a.username || "").localeCompare(b.username || ""))
+        .forEach((entry) => {
+          const given = Object.entries(entry.picks || {}).filter(([, v]) => v === 1);
+          const pills = given
+            .map(([id]) => `<span class="pill">${memberMap[id] || id}</span>`)
+            .join("");
+          const card = document.createElement("div");
+          card.className = "audit";
+          card.innerHTML = `
+            <div class="row between">
+              <div>
+                <strong>${entry.gameName || getGameName(entry.username) || entry.username || "?"}</strong>
+                <div class="muted">${entry.username || ""} · ${entry.updatedAt ? new Date(entry.updatedAt).toLocaleString("tr-TR") : ""}</div>
+              </div>
+              <strong>${given.length} oy</strong>
             </div>
-            <div style="text-align:right;">
-              <strong>${given.length} oy (Min ${MIN_VOTES} — Max ${MAX_VOTES})</strong>
-              <div class="muted">${entry.updatedAt ? new Date(entry.updatedAt).toLocaleString("tr-TR") : ""}</div>
-            </div>
-          </div>
-          <div class="pill-list">${pillsHtml}</div>
-        `;
-        auditEl.appendChild(card);
-      });
+            <div class="pills">${pills || '<span class="muted">Boş</span>'}</div>
+          `;
+          el.appendChild(card);
+        });
     }
 
-    async function resetAllVotesConfirm() {
-      if (!isAdmin) {
-        alert(`Bu işlem yalnızca ${ADMIN_EMAIL} yetkisiyle yapılabilir.`);
-        return;
-      }
-      const ok = confirm("Firebase Realtime Database üzerindeki TÜM oyları silmek istediğinize emin misiniz?");
-      if (!ok) return;
+    function renderCredsTable() {
+      const tbody = document.getElementById("credsTable");
+      tbody.innerHTML = VOTER_ACCOUNTS.map((a, i) =>
+        `<tr><td>${i + 1}</td><td>${a.username}</td><td>${a.gameName}</td><td><code>${a.password}</code></td></tr>`
+      ).join("");
+    }
+
+    async function seedAccounts() {
+      setMsg("adminMsg", "Kaydediliyor...");
       try {
-        await db.ref(DB_PATH).remove();
-        await db.ref(PUBLIC_BY_VOTER_PATH).remove();
-        await syncPublicTotalsFromMap({});
-        alert("Tüm oylar sıfırlandı.");
+        const updates = {};
+        for (const acc of VOTER_ACCOUNTS) {
+          const passwordHash = await sha256(acc.password);
+          updates[ACCOUNTS_PATH + "/" + acc.username] = {
+            username: acc.username,
+            gameName: acc.gameName,
+            passwordHash,
+            role: "voter",
+            createdAt: new Date().toISOString()
+          };
+        }
+        updates[ACCOUNTS_PATH + "/" + ADMIN_USER] = {
+          username: ADMIN_USER,
+          passwordHash: await sha256(ADMIN_PASS),
+          role: "admin",
+          createdAt: new Date().toISOString()
+        };
+        await db.ref().update(updates);
+        setMsg("adminMsg", "100 oyuncu + admin Firebase'e kaydedildi.");
       } catch (err) {
-        alert("Silme hatası: " + err.message);
+        setMsg("adminMsg", "Hata: " + err.message, true);
       }
     }
 
-    function showTab(tabName) {
-      if (tabName === "audit" && !isAdmin) {
-        activeTab = "results";
-      } else {
-        activeTab = tabName;
-      }
-      updatePanels();
+    function copyCreds() {
+      const text = VOTER_ACCOUNTS.map((a, i) => `${i + 1}. ${a.gameName} | ${a.username} / ${a.password}`).join("\n");
+      navigator.clipboard.writeText(text).then(
+        () => setMsg("adminMsg", "Şifre listesi panoya kopyalandı."),
+        () => setMsg("adminMsg", "Kopyalama başarısız.", true)
+      );
     }
 
-    function updatePanels() {
-      const loginCard = document.getElementById("loginCard");
-      const voteCard = document.getElementById("voteCard");
-      const resultsCard = document.getElementById("resultsCard");
-      const auditCard = document.getElementById("auditCard");
-
-      const tabVoteBtn = document.getElementById("tabVoteBtn");
-      const tabResultsBtn = document.getElementById("tabResultsBtn");
-      const tabAuditBtn = document.getElementById("tabAuditBtn");
-
-      loginCard.style.display = "none";
-      voteCard.style.display = "none";
-      resultsCard.style.display = "none";
-      auditCard.style.display = "none";
-
-      tabVoteBtn.classList.toggle("active-tab", activeTab === "vote");
-      tabResultsBtn.classList.toggle("active-tab", activeTab === "results");
-      tabAuditBtn.classList.toggle("active-tab", activeTab === "audit");
-
-      if (activeTab === "results") {
-        renderResults();
-        resultsCard.style.display = "block";
-        return;
-      }
-
-      if (activeTab === "audit" && isAdmin) {
-        renderAudit();
-        auditCard.style.display = "block";
-        return;
-      }
-
-      if (currentUser) {
-        voteCard.style.display = "block";
-      } else {
-        loginCard.style.display = "block";
-        renderPreviewRoster();
+    async function resetVotes() {
+      if (!confirm("Tüm oylar silinsin mi?")) return;
+      try {
+        await db.ref(VOTES_PATH).remove();
+        setMsg("adminMsg", "Tüm oylar silindi.");
+      } catch (err) {
+        setMsg("adminMsg", "Silme hatası: " + err.message, true);
       }
     }
 
-    // İlk açılış renderları
-    MEMBERS.forEach((m) => { userPicks[m.id] = 0; });
-    refreshDeviceLockBanner();
-    renderPreviewRoster();
-    renderMembers();
-    renderResults();
-    renderAudit();
+    function bindVotesListener() {
+      db.ref(VOTES_PATH).on("value", (snap) => {
+        allVotes = snap.val() || {};
+        if (session && session.role === "admin") {
+          renderAudit();
+          renderResults("adminResultsList", "adminResultsMeta");
+        }
+        if ((votingEnded || isEnded()) && session && session.role === "voter") {
+          renderResults("resultsList", "resultsMeta");
+        }
+      }, () => {});
+    }
+
+    async function restoreSession() {
+      try {
+        const raw = localStorage.getItem("yasa_session_v2");
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.username) return;
+        if (saved.role === "admin" && saved.username === ADMIN_USER) {
+          session = saved;
+          enterAdmin();
+          return;
+        }
+        session = {
+          username: saved.username,
+          role: "voter",
+          gameName: saved.gameName || getGameName(saved.username) || saved.username
+        };
+        await enterVoter();
+      } catch (_) {}
+    }
+
+    document.getElementById("loginPass").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") doLogin();
+    });
+    document.getElementById("loginUser").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") doLogin();
+    });
+
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+    bindVotesListener();
+    restoreSession();
   </script>
 </body>
 </html>
